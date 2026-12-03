@@ -41,17 +41,17 @@ const toLabels = (value: unknown): PullRequestListItem['labels'] => {
   if (!Array.isArray(value)) {
     return []
   }
-  return value.flatMap((label) => {
+  const labels: PullRequestListItem['labels'][number][] = []
+  for (const label of value) {
     if (!label || typeof label !== 'object' || !('name' in label) || typeof label.name !== 'string' || !label.name) {
-      return []
+      continue
     }
-    return [
-      {
-        color: 'color' in label && typeof label.color === 'string' ? label.color : '',
-        name: label.name,
-      },
-    ]
-  })
+    labels.push({
+      color: 'color' in label && typeof label.color === 'string' ? label.color : '',
+      name: label.name,
+    })
+  }
+  return labels
 }
 
 export const toPullRequestListItem = (response: GitHubPullRequestListResponse): PullRequestListItem => {

@@ -1,6 +1,7 @@
 import type { PullRequestCommit } from '@lvce-editor/pull-request-shared'
 import type { VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import { AriaRoles, text, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
+import * as UiStrings from '../UiStrings/UiStrings.ts'
 
 const commitNode: VirtualDomNode = {
   childCount: 3,
@@ -27,7 +28,7 @@ const commitShaNode: VirtualDomNode = {
 }
 
 const emptyCommitsNode: VirtualDomNode = {
-  ariaLabel: 'Commits',
+  ariaLabel: UiStrings.Commits,
   childCount: 1,
   className: 'PullRequestMessage',
   role: AriaRoles.Panel,
@@ -48,11 +49,11 @@ const renderCommit = (commit: PullRequestCommit): readonly VirtualDomNode[] => {
 
 export const renderPullRequestCommits = (commits: readonly PullRequestCommit[]): readonly VirtualDomNode[] => {
   if (commits.length === 0) {
-    return [emptyCommitsNode, text('No commits in this pull request.')]
+    return [emptyCommitsNode, text(UiStrings.NoCommits)]
   }
   return [
     {
-      ariaLabel: 'Commits',
+      ariaLabel: UiStrings.Commits,
       childCount: commits.length,
       className: 'PullRequestCommitList',
       role: AriaRoles.Panel,

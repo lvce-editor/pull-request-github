@@ -6,7 +6,7 @@ export const name = 'pull-requests-github.list-design'
 
 const hoursAgo = (hours: number): string => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/.git`)
   await FileSystem.writeFile(
@@ -15,7 +15,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   url = https://github.com/lvce-editor/pull-request-github.git
 `,
   )
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
   await Command.executeExtensionCommand('PullRequestsGithub.setPullRequestListData', 'lvce-editor', 'pull-request-github', 'open', [
     {
@@ -120,9 +120,11 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   await expect(listCard).toHaveCSS('border-radius', '6px')
   await expect(search).toHaveCSS('border-radius', '4px')
   await expect(stateIcons).toHaveCount(3)
-  await expect(stateIcons.first()).toHaveCSS('display', 'block')
+  const firstStateIcon = stateIcons.nth(0)
+  await expect(firstStateIcon).toHaveCSS('display', 'block')
   await expect(draftIcons).toHaveCount(1)
   await expect(needsReviewLabel).toContainText('needs-review')
-  await expect(commentCounts.first()).toContainText('12')
+  const firstCommentCount = commentCounts.nth(0)
+  await expect(firstCommentCount).toContainText('12')
   await expect(secondTitle).toContainText('Cache PR list responses for offline browsing')
 }

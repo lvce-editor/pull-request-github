@@ -2,11 +2,11 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'pull-requests-github.multiple-pull-requests'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/.git`)
   await FileSystem.writeFile(`${tmpDir}/.git/config`, '[remote "origin"]\n  url = https://github.com/lvce-editor/pull-request-github.git\n')
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
   await Command.executeExtensionCommand('PullRequestsGithub.setPullRequestListData', 'lvce-editor', 'pull-request-github', 'open', [
     {
@@ -37,9 +37,9 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   await Command.executeExtensionCommand('PullRequestsGithub.show')
 
   const pullRequests = Locator('.PullRequestListItem')
-  const first = Locator('text=First pull request')
-  const second = Locator('text=Second pull request')
-  const third = Locator('text=Third pull request')
+  const first = Locator('.PullRequestListItemTitle', { hasText: 'First pull request' })
+  const second = Locator('.PullRequestListItemTitle', { hasText: 'Second pull request' })
+  const third = Locator('.PullRequestListItemTitle', { hasText: 'Third pull request' })
   await expect(pullRequests).toHaveCount(3)
   await expect(first).toBeVisible()
   await expect(second).toBeVisible()

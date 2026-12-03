@@ -4,12 +4,12 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'pull-requests-github.missing-file-data'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const url = 'https://github.com/lvce-editor/pull-request-github/pull/404'
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/.git`)
   await FileSystem.writeFile(`${tmpDir}/.git/config`, '[remote "origin"]\n  url = https://github.com/lvce-editor/pull-request-github.git\n')
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
   await Command.executeExtensionCommand(
     'PullRequestsGithub.setPullRequestResponse',
@@ -41,10 +41,9 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   ])
   await Command.executeExtensionCommand('PullRequestsGithub.show')
   await Locator('button[name="openPullRequest:404"]').click()
-  await Command.execute('Timeout.sleep', 200)
-
-  await Locator('button[name="showPullRequestChanges"]').click()
-  await Command.execute('Timeout.sleep', 200)
+  const changesTab = Locator('button[name="showPullRequestChanges"]')
+  await expect(changesTab).toBeVisible()
+  await changesTab.click()
   const file = Locator('.PullRequestFile')
   await expect(file).toContainText('src/generated.ts')
   await expect(file).toContainText('modified')
@@ -52,6 +51,5 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   await expect(file).toContainText('−0')
   await expect(file).toContainText('Large or generated diffs are hidden by default.')
   await Locator('button[name="showPullRequestDiff:0"]').click()
-  await Command.execute('Timeout.sleep', 200)
   await expect(file).toContainText('+new')
 }

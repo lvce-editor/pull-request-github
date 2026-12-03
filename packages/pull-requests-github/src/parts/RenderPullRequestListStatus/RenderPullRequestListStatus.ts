@@ -1,6 +1,6 @@
 import type { VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import { Open } from '@lvce-editor/pull-request-shared'
-import { AriaRoles, mergeClassNames, text, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
+import { AriaRoles, text, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import type { PullRequestViewState } from '../PullRequestViewState/PullRequestViewState.ts'
 import * as PullRequestViewStatus from '../PullRequestViewState/PullRequestViewState.ts'
 import { renderErrorMessage } from '../RenderErrorMessage/RenderErrorMessage.ts'
@@ -20,16 +20,15 @@ const matchesQuery = (pullRequest: PullRequestViewState['pullRequests'][number],
   return searchableText.includes(query)
 }
 
-const renderMessage = (message: string, error = false): readonly VirtualDomNode[] => {
-  return [
-    {
-      childCount: 1,
-      className: mergeClassNames('PullRequestMessage', error ? 'PullRequestMessageError' : ''),
-      role: error ? AriaRoles.Alert : AriaRoles.Status,
-      type: VirtualDomElements.Div,
-    },
-    text(message),
-  ]
+const messageNode: VirtualDomNode = {
+  childCount: 1,
+  className: 'PullRequestMessage',
+  role: AriaRoles.Status,
+  type: VirtualDomElements.Div,
+}
+
+export const renderMessage = (message: string): readonly VirtualDomNode[] => {
+  return [messageNode, text(message)]
 }
 
 export const renderPullRequestListStatus = (state: PullRequestViewState): readonly VirtualDomNode[] => {
@@ -49,7 +48,7 @@ export const renderPullRequestListStatus = (state: PullRequestViewState): readon
     const { selectedPullRequestNumbers } = state
     return renderPullRequestList(filteredPullRequests, filter, selectedPullRequestNumbers)
   }
-  if (status === PullRequestViewStatus.Ready && normalizedQuery && pullRequests.length > 0) {
+  if (normalizedQuery && status === PullRequestViewStatus.Ready && pullRequests.length > 0) {
     return renderMessage(`No pull requests match “${query.trim()}”.`)
   }
   const stateLabel = filter === Open ? 'open' : 'closed'

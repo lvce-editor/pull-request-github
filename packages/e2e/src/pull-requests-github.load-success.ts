@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'pull-requests-github.load-success'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/.git`)
   await FileSystem.writeFile(
@@ -11,7 +11,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   url = https://github.com/lvce-editor/pull-request-github.git
 `,
   )
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
   await Command.executeExtensionCommand('PullRequestsGithub.setPullRequestListData', 'lvce-editor', 'pull-request-github', 'open', [
     {
@@ -34,11 +34,11 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   await Command.executeExtensionCommand('PullRequestsGithub.setPullRequestListData', 'lvce-editor', 'pull-request-github', 'closed', [])
   await Command.executeExtensionCommand('PullRequestsGithub.show')
 
-  const repositoryLabel = Locator('text=lvce-editor / pull-request-github')
-  const pullRequestTitle = Locator('text=Add deterministic pull request list coverage')
+  const repositoryLabel = Locator('.PullRequestDescription', { hasText: 'lvce-editor / pull-request-github' })
+  const pullRequestTitle = Locator('.PullRequestListItemTitle', { hasText: 'Add deterministic pull request list coverage' })
   const metadata = Locator('.PullRequestListItemMetadata')
   const labels = Locator('.PullRequestLabel')
-  const featureLabel = labels.first()
+  const featureLabel = labels.nth(0)
   const needsReviewLabel = labels.nth(1)
   const comments = Locator('.PullRequestListItemComments')
   await expect(repositoryLabel).toBeVisible()

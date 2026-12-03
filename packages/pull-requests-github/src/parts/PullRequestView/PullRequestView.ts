@@ -58,7 +58,6 @@ interface PullRequestViewDependencies {
   readonly openExternal?: (url: string) => Promise<void>
 }
 
-type ActionTokenResult = Error | string
 type PullRequestAction = 'archive' | 'close' | 'unarchive'
 
 const isGitHubCheckUrl = (url: string): boolean => {
@@ -155,9 +154,11 @@ const matchesPullRequestQuery = (pullRequest: PullRequestListItem, query: string
 }
 
 export const create = (
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- The workbench supplies the view context positionally.
   context?: PullRequestViewContext,
   dependencies: PullRequestViewDependencies = defaultDependencies,
 ): Promise<PullRequestViewInstance> => {
+  type ActionTokenResult = Error | string
   let listRequest = 0
   let disposed = false
   let creation: ReturnType<typeof CreatePullRequestView.create> | undefined
@@ -466,11 +467,11 @@ export const create = (
     const { closedCount, filter, openCount, page, repository } = state
     const total = filter === Open ? openCount : closedCount
     if (
+      nextPage === page ||
       !repository ||
-      !Number.isSafeInteger(nextPage) ||
       nextPage < 1 ||
-      nextPage > Math.ceil((total || 0) / pullRequestPageSize) ||
-      nextPage === page
+      !Number.isSafeInteger(nextPage) ||
+      nextPage > Math.ceil((total || 0) / pullRequestPageSize)
     )
       return
     await loadLists(repository, filter, true, nextPage)
@@ -511,8 +512,7 @@ export const create = (
     }
     const handleClick = async (name: string): Promise<void> => {
       const { actionPending, pullRequests } = state
-      if (actionPending) return
-      if (await handleListNavigation(name)) return
+      if (actionPending || (await handleListNavigation(name))) return
       if (name === 'togglePullRequestActionMenu' || name.startsWith('bulkPullRequest:')) {
         await handleSelectionActionClick(name)
         return
@@ -557,27 +557,27 @@ export const create = (
         }
         return
       }
-      if (await openPullRequestCheck(name)) return
-      if (name.startsWith('openPullRequest:')) {
-        const number = Number(name.slice('openPullRequest:'.length))
-        const pullRequest = pullRequests.find((item) => item.number === number)
-        if (!pullRequest) {
-          return
-        }
-        state = {
-          ...state,
-          detailTab: PullRequestDetailTabs.Overview,
-          fileDiffs: {},
-          pullRequest: {
-            ...pullRequest,
-            commits: [],
-            files: [],
-          },
-          screen: PullRequestViewStates.Detail,
-          url: pullRequest.url,
-        }
-        await loadDetail(false)
+      if ((await openPullRequestCheck(name)) || !name.startsWith('openPullRequest:')) {
+        return
       }
+      const number = Number(name.slice('openPullRequest:'.length))
+      const pullRequest = pullRequests.find((item) => item.number === number)
+      if (!pullRequest) {
+        return
+      }
+      state = {
+        ...state,
+        detailTab: PullRequestDetailTabs.Overview,
+        fileDiffs: {},
+        pullRequest: {
+          ...pullRequest,
+          commits: [],
+          files: [],
+        },
+        screen: PullRequestViewStates.Detail,
+        url: pullRequest.url,
+      }
+      await loadDetail(false)
     }
 
     const instance: PullRequestViewInstance = {

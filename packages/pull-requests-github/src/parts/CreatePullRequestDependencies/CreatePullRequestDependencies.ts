@@ -11,7 +11,7 @@ export interface Defaults {
 export interface Dependencies {
   readonly getDefaults: () => Promise<Defaults>
   readonly getToken: () => Promise<string>
-  readonly request: (token: string, path: string, body?: unknown) => Promise<any>
+  readonly request: (token: string, path: string, body?: unknown) => Promise<Readonly<Record<string, unknown>>>
 }
 interface Fixture {
   readonly defaults?: Defaults

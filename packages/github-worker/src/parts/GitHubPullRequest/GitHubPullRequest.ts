@@ -149,11 +149,11 @@ const getErrorMessage = (response: GitHubPullResponse, status: number): string =
 }
 
 const getDiffPath = (line: string): string => {
-  const match = line.match(plusFilePathRegex)
+  const match = plusFilePathRegex.exec(line)
   if (match) {
     return match[1]
   }
-  const oldMatch = line.match(oldFilePathRegex)
+  const oldMatch = oldFilePathRegex.exec(line)
   return oldMatch ? oldMatch[1] : ''
 }
 

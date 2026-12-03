@@ -104,7 +104,7 @@ export const {
   validatePullRequestUrl,
 } = create(getRpc)
 
-export const createRequest = async (token: string, path: string, body?: unknown): Promise<any> => {
+export const createRequest = async (token: string, path: string, body?: unknown): Promise<Readonly<Record<string, unknown>>> => {
   const rpc = await getRpc()
   return rpc.invoke('GitHub.createRequest', token, path, body)
 }

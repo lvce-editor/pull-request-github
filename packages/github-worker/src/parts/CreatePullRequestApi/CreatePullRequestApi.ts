@@ -58,11 +58,16 @@ export const mutatePullRequest = async (
     signal: AbortSignal.timeout(70_000),
   })
   const value = await parseResponse(response)
-  if (value.errors?.length)
-    throw new PullRequestError(value.errors[0]?.message || 'GitHub could not update the pull request.', ErrorCodes.GitHubRequestFailed)
+  const { errors } = value as { readonly errors?: readonly { readonly message?: string }[] }
+  if (errors?.length) throw new PullRequestError(errors[0]?.message || 'GitHub could not update the pull request.', ErrorCodes.GitHubRequestFailed)
 }
 
-export const request = async (token: string, path: string, body?: unknown, fetchFn: typeof fetch = fetch): Promise<any> => {
+export const request = async (
+  token: string,
+  path: string,
+  body?: unknown,
+  fetchFn: typeof fetch = fetch,
+): Promise<Readonly<Record<string, unknown>>> => {
   if (!token) throw new PullRequestError('Sign in to LVCE with GitHub before creating a pull request.', ErrorCodes.Unknown)
   let response: Response
   try {
@@ -95,8 +100,8 @@ export const request = async (token: string, path: string, body?: unknown, fetch
   return parseResponse(response)
 }
 
-const parseResponse = async (response: Response): Promise<any> => {
-  let value
+const parseResponse = async (response: Response): Promise<Readonly<Record<string, unknown>>> => {
+  let value: unknown
   try {
     value = await response.json()
   } catch {
@@ -104,11 +109,14 @@ const parseResponse = async (response: Response): Promise<any> => {
   }
   if (!response.ok) {
     const hint = response.status === 401 || response.status === 403 ? ' Sign in with GitHub again and check repository permissions.' : ''
-    const message = typeof value?.error === 'string' ? value.error : `GitHub request failed (${response.status}).`
+    const message =
+      value && typeof value === 'object' && 'error' in value && typeof value.error === 'string'
+        ? value.error
+        : `GitHub request failed (${response.status}).`
     throw new PullRequestError(message + hint, ErrorCodes.GitHubRequestFailed)
   }
   if (!value || typeof value !== 'object') {
     throw new PullRequestError('Invalid response from GitHub. Check the repository before retrying.', ErrorCodes.Unknown)
   }
-  return value
+  return value as Readonly<Record<string, unknown>>
 }

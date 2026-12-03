@@ -5,11 +5,11 @@ const repo = 'pull-request-github'
 
 export const name = 'pull-requests-github.refresh-after-error'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/.git`)
   await FileSystem.writeFile(`${tmpDir}/.git/config`, `[remote "origin"]\n  url = https://github.com/${owner}/${repo}.git\n`)
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
   await Command.executeExtensionCommand('PullRequestsGithub.setPullRequestListError', owner, repo, 'open', 'Failed to fetch')
   await Command.executeExtensionCommand('PullRequestsGithub.show')
@@ -29,7 +29,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   ])
   await Command.executeExtensionCommand('PullRequestsGithub.refresh')
 
-  const title = Locator('text=Loaded after refresh')
+  const title = Locator('.PullRequestListItemTitle', { hasText: 'Loaded after refresh' })
   await expect(title).toBeVisible()
   await expect(error).toBeHidden()
 }
