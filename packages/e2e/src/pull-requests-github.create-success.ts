@@ -61,7 +61,7 @@ export const test: Test = async ({ ColorTheme, Command, expect, FileSystem, Loca
   await expect(cancelButton).toHaveCSS('background-color', 'rgb(25, 53, 73)')
   await Locator('button[name="submitCreatePullRequest"]').click()
   await expect(submitButton).toHaveCSS('opacity', '0.6')
-  const overviewTitle = Locator('.PullRequestDetailTitle')
+  const overviewTitle = Locator('button[name="openPullRequest:42"] .PullRequestListItemTitle')
   const createView = Locator('.PullRequestCreateView')
   await expect(overviewTitle).toContainText('feature: create pull requests')
   await expect(createView).toBeHidden()

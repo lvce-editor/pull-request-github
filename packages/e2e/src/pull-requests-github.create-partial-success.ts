@@ -49,7 +49,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const element3 = Locator('button[name="submitCreatePullRequest"]')
   await expect(element3).toHaveText('Retry Auto-Squash')
   await Locator('button[name="submitCreatePullRequest"]').click()
-  const overviewTitle = Locator('.PullRequestDetailTitle')
+  const overviewTitle = Locator('button[name="openPullRequest:42"] .PullRequestListItemTitle')
   const createView = Locator('.PullRequestCreateView')
   await expect(overviewTitle).toContainText('feature: create pull requests')
   await expect(createView).toBeHidden()
