@@ -33,11 +33,11 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const pullRequest = Locator('button[name="openPullRequest:124"]')
   await pullRequest.click()
 
-  const title = Locator('.PullRequestDetailTitle', { hasText: 'Render empty pull request description' })
+  const title = Locator('.PullRequestDetailTitle')
   const mergeSummary = Locator('.PullRequestMergeSummary')
-  const description = Locator('.PullRequestOverviewDescription', { hasText: 'No description' })
-  await expect(title).toBeVisible()
+  const description = Locator('.PullRequestOverviewDescription')
+  await expect(title).toContainText('Render empty pull request description')
   await expect(mergeSummary).toContainText('feature/e2e-empty-head')
   await expect(mergeSummary).toContainText('release/e2e-empty-base')
-  await expect(description).toBeVisible()
+  await expect(description).toContainText('No description')
 }

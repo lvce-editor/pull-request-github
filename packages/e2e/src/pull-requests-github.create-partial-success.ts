@@ -49,9 +49,9 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const element3 = Locator('button[name="submitCreatePullRequest"]')
   await expect(element3).toHaveText('Retry Auto-Squash')
   await Locator('button[name="submitCreatePullRequest"]').click()
-  const overviewTitle = Locator('.PullRequestDetailTitle', { hasText: 'feature: create pull requests' })
+  const overviewTitle = Locator('.PullRequestDetailTitle')
   const createView = Locator('.PullRequestCreateView')
-  await expect(overviewTitle).toBeVisible()
+  await expect(overviewTitle).toContainText('feature: create pull requests')
   await expect(createView).toBeHidden()
   const calls = (await Command.executeExtensionCommand('PullRequestsGithub.getCreateRequests')) as readonly { readonly path: string }[]
   if (calls.map((call) => call.path).join(',') !== ',/auto-merge,/auto-merge') throw new Error('Retried PR creation')

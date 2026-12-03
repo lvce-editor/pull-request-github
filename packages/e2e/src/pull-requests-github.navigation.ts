@@ -49,9 +49,9 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
 
   await Locator('button[name="openPullRequest:122"]').click()
   const detailTitle = Locator('.PullRequestDetailTitle')
-  const detailDescription = Locator('.PullRequestOverviewDescription', { hasText: 'A completed pull request.' })
+  const detailDescription = Locator('.PullRequestOverviewDescription')
   await expect(detailTitle).toContainText('Completed pull request #122')
-  await expect(detailDescription).toBeVisible()
+  await expect(detailDescription).toContainText('A completed pull request.')
 
   await Locator('button[name="showPullRequestList"]').click()
   await expect(closedPullRequestTitle).toBeVisible()
