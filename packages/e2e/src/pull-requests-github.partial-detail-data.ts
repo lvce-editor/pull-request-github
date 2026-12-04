@@ -4,12 +4,12 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'pull-requests-github.partial-detail-data'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const url = 'https://github.com/lvce-editor/pull-request-github/pull/703'
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/.git`)
   await FileSystem.writeFile(`${tmpDir}/.git/config`, '[remote "origin"]\n  url = https://github.com/lvce-editor/pull-request-github.git\n')
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
   await Command.executeExtensionCommand('PullRequestsGithub.setPullRequestListData', 'lvce-editor', 'pull-request-github', 'open', [
     {
@@ -36,7 +36,6 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   await Command.executeExtensionCommand('PullRequestsGithub.show')
 
   await Locator('button[name="openPullRequest:703"]').click()
-  await Command.execute('Timeout.sleep', 200)
 
   const details = Locator('.PullRequestOverview')
   const commitsTab = Locator('button[name="showPullRequestCommits"]')

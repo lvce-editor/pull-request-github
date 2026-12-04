@@ -4,12 +4,12 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'pull-requests-github.invalid-file-response'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const url = 'https://github.com/lvce-editor/pull-request-github/pull/504'
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/.git`)
   await FileSystem.writeFile(`${tmpDir}/.git/config`, '[remote "origin"]\n  url = https://github.com/lvce-editor/pull-request-github.git\n')
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
   await Command.executeExtensionCommand(
     'PullRequestsGithub.setPullRequestResponse',
@@ -35,7 +35,6 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   ])
   await Command.executeExtensionCommand('PullRequestsGithub.show')
   await Locator('button[name="openPullRequest:504"]').click()
-  await Command.execute('Timeout.sleep', 200)
 
   const error = Locator('.PullRequestMessageError')
   await expect(error).toContainText('GitHub returned an invalid pull request file list.')

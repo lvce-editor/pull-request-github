@@ -89,7 +89,12 @@ export const create = (
       if (!token) throw new Error('Sign in to LVCE with GitHub before creating a pull request.')
       if (!previousNumber) {
         const result = await dependencies.request(token, '', { base: base.trim(), description, head: head.trim(), repository, title: title.trim() })
-        if (!Number.isSafeInteger(result.number) || result.number < 1 || result.url !== `https://github.com/${repository}/pull/${result.number}`) {
+        if (
+          typeof result.number !== 'number' ||
+          !Number.isSafeInteger(result.number) ||
+          result.number < 1 ||
+          result.url !== `https://github.com/${repository}/pull/${result.number}`
+        ) {
           throw new Error('Invalid pull request response. Check GitHub before retrying.')
         }
         await update({ number: result.number, url: result.url })

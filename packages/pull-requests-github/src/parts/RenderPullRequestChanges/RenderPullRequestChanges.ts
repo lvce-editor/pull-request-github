@@ -3,6 +3,7 @@ import type { VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import { AriaRoles, mergeClassNames, text, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import type { PullRequestFileDiffState } from '../PullRequestViewState/PullRequestViewState.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
+import * as UiStrings from '../UiStrings/UiStrings.ts'
 
 const diffUnavailableNode: VirtualDomNode = {
   childCount: 1,
@@ -11,7 +12,7 @@ const diffUnavailableNode: VirtualDomNode = {
 }
 
 const diffActionButtonNode: VirtualDomNode = {
-  ariaLabel: 'Show diff anyway',
+  ariaLabel: UiStrings.ShowDiffAnyway,
   childCount: 1,
   className: 'PullRequestDiffAction',
   onClick: DomEventListenerFunctions.HandleClick,
@@ -55,7 +56,7 @@ const fileDeletionsNode: VirtualDomNode = {
 }
 
 const emptyChangesNode: VirtualDomNode = {
-  ariaLabel: 'Changes',
+  ariaLabel: UiStrings.Changes,
   childCount: 1,
   className: 'PullRequestMessage',
   role: AriaRoles.Panel,
@@ -107,22 +108,22 @@ const renderDiffAction = (index: number, label: string): readonly VirtualDomNode
 
 const renderMissingPatch = (index: number, state: PullRequestFileDiffState | undefined): readonly VirtualDomNode[] => {
   if (!state) {
-    return [diffUnavailableNode, text('Large or generated diffs are hidden by default.'), ...renderDiffAction(index, 'Show anyway')]
+    return [diffUnavailableNode, text(UiStrings.DiffHidden), ...renderDiffAction(index, 'Show anyway')]
   }
   const { patch, status } = state
   if (status === 'hidden') {
-    return [diffUnavailableNode, text('Large or generated diffs are hidden by default.'), ...renderDiffAction(index, 'Show anyway')]
+    return [diffUnavailableNode, text(UiStrings.DiffHidden), ...renderDiffAction(index, 'Show anyway')]
   }
   if (status === 'loading') {
-    return [diffUnavailableNode, text('Loading diff…')]
+    return [diffUnavailableNode, text(UiStrings.LoadingDiff)]
   }
   if (status === 'error') {
-    return [diffUnavailableNode, text('Unable to load the diff.'), ...renderDiffAction(index, 'Try again')]
+    return [diffUnavailableNode, text(UiStrings.UnableToLoadDiff), ...renderDiffAction(index, 'Try again')]
   }
   if (status === 'loaded' && patch) {
     return renderPatch(patch)
   }
-  return [diffUnavailableNode, text('Diff not available for this file.')]
+  return [diffUnavailableNode, text(UiStrings.DiffUnavailable)]
 }
 
 const renderFileDiff = (
@@ -160,12 +161,12 @@ export const renderPullRequestChanges = (
   diffStates: Readonly<Record<number, PullRequestFileDiffState>> = {},
 ): readonly VirtualDomNode[] => {
   if (files.length === 0) {
-    return [emptyChangesNode, text('No changed files in this pull request.')]
+    return [emptyChangesNode, text(UiStrings.NoChangedFiles)]
   }
   const resolvedDiffStates = diffStates ?? {}
   return [
     {
-      ariaLabel: 'Changes',
+      ariaLabel: UiStrings.Changes,
       childCount: files.length,
       className: 'PullRequestFileList',
       role: AriaRoles.Panel,

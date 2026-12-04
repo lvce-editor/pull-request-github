@@ -10,9 +10,10 @@ import { renderPullRequest } from '../RenderPullRequest/RenderPullRequest.ts'
 import { renderPullRequestChanges } from '../RenderPullRequestChanges/RenderPullRequestChanges.ts'
 import { renderPullRequestCommits } from '../RenderPullRequestCommits/RenderPullRequestCommits.ts'
 import { renderPullRequestDetailTabs } from '../RenderPullRequestDetailTabs/RenderPullRequestDetailTabs.ts'
-import { renderPullRequestListStatus } from '../RenderPullRequestListStatus/RenderPullRequestListStatus.ts'
+import { renderMessage, renderPullRequestListStatus } from '../RenderPullRequestListStatus/RenderPullRequestListStatus.ts'
 import { renderPullRequestPagination } from '../RenderPullRequestPagination/RenderPullRequestPagination.ts'
 import { renderPullRequestTabs } from '../RenderPullRequestTabs/RenderPullRequestTabs.ts'
+import * as UiStrings from '../UiStrings/UiStrings.ts'
 
 const createButtonNode: VirtualDomNode = {
   childCount: 1,
@@ -34,22 +35,10 @@ const detailViewNode: VirtualDomNode = {
   type: VirtualDomElements.Div,
 }
 
-const renderDetailMessage = (message: string, error = false): readonly VirtualDomNode[] => {
-  return [
-    {
-      childCount: 1,
-      className: mergeClassNames('PullRequestMessage', error ? 'PullRequestMessageError' : ''),
-      role: error ? AriaRoles.Alert : AriaRoles.Status,
-      type: VirtualDomElements.Div,
-    },
-    text(message),
-  ]
-}
-
 const renderDetailContent = (state: PullRequestViewState): readonly VirtualDomNode[] => {
   const { descriptionVirtualDom, detailTab, error, errorCode, fileDiffs, pullRequest, status } = state
   if (status === PullRequestViewStates.Loading) {
-    return renderDetailMessage('Loading pull request...')
+    return renderMessage('Loading pull request...')
   }
   if (status === PullRequestViewStates.Error) {
     return renderErrorMessage(error, errorCode)
@@ -97,12 +86,12 @@ const searchIconNode: VirtualDomNode = {
 }
 
 const refreshButtonNode: VirtualDomNode = {
-  ariaLabel: 'Refresh pull requests',
+  ariaLabel: UiStrings.RefreshPullRequests,
   childCount: 1,
   className: 'PullRequestRefreshButton',
   name: 'refreshPullRequests',
   onClick: DomEventListenerFunctions.HandleClick,
-  title: 'Refresh pull requests',
+  title: UiStrings.RefreshPullRequests,
   type: VirtualDomElements.Button,
 }
 
@@ -120,7 +109,7 @@ const listCardNode: VirtualDomNode = {
 }
 
 const selectionCheckboxNode: VirtualDomNode = {
-  ariaLabel: 'Select all pull requests',
+  ariaLabel: UiStrings.SelectAllPullRequests,
   childCount: 0,
   className: 'PullRequestSelectAllCheckbox',
   inputType: 'checkbox',
@@ -199,10 +188,10 @@ const renderSelectionActions = (state: PullRequestViewState): readonly VirtualDo
   const nodes: VirtualDomNode[] = [
     selectionCheckbox,
     selectCountNode,
-    text(`${selectedCount} selected`),
+    text(UiStrings.selectedCount(selectedCount)),
     { ...actionMenuContainerNode, childCount: actionMenuOpen ? 2 : 1 },
     { ...actionMenuNode, ariaExpanded: actionMenuOpen },
-    text('Mark as'),
+    text(UiStrings.MarkAs),
   ]
   if (actionMenuOpen) {
     nodes.push(actionMenuListNode)
@@ -212,7 +201,7 @@ const renderSelectionActions = (state: PullRequestViewState): readonly VirtualDo
   }
   if (actionPending) {
     childCount++
-    nodes.push(pendingActionNode, text('Updating pull requests…'))
+    nodes.push(pendingActionNode, text(UiStrings.UpdatingPullRequests))
   }
   if (actionError) {
     childCount++
@@ -257,7 +246,7 @@ const detailHeaderNode: VirtualDomNode = {
 }
 
 const backButtonNode: VirtualDomNode = {
-  ariaLabel: 'Back to pull requests',
+  ariaLabel: UiStrings.BackToPullRequests,
   childCount: 2,
   className: 'PullRequestBackButton',
   name: 'showPullRequestList',
@@ -337,7 +326,7 @@ const getStatePresentation = (draft: boolean | undefined, filter: string): reado
 const renderListView = (state: PullRequestViewState): readonly VirtualDomNode[] => {
   const { error, errorCode, query, repository, status } = state
   if (status === PullRequestViewStates.Unavailable && errorCode === ErrorCodes.WorkspaceNotOpen) {
-    return [{ ...listViewNode, childCount: 1 }, ...renderDetailMessage(error)]
+    return [{ ...listViewNode, childCount: 1 }, ...renderMessage(error)]
   }
   const repositoryLabel = repository ? `${repository.owner} / ${repository.name}` : 'Reading the current workspace repository…'
   const listToolbar = renderPullRequestListToolbar(state)
@@ -352,17 +341,17 @@ const renderListView = (state: PullRequestViewState): readonly VirtualDomNode[] 
     searchNode,
     searchIconNode,
     {
-      ariaLabel: 'Filter pull requests',
+      ariaLabel: UiStrings.FilterPullRequests,
       childCount: 0,
       className: 'PullRequestSearchInput',
       name: 'filterPullRequests',
       onInput: DomEventListenerFunctions.HandleInput,
-      placeholder: 'Filter pull requests',
+      placeholder: UiStrings.FilterPullRequests,
       type: VirtualDomElements.Input,
       value: query,
     },
     createButtonNode,
-    text('Create Pull Request'),
+    text(UiStrings.CreatePullRequest),
     refreshButtonNode,
     refreshIconNode,
     { ...listCardNode, childCount: 1 + Number(listToolbar.length > 0) + Number(pagination.length > 0) },
@@ -386,7 +375,7 @@ const renderDetailView = (state: PullRequestViewState): readonly VirtualDomNode[
     backButtonNode,
     backIconNode,
     backLabelNode,
-    text('Back to list'),
+    text(UiStrings.BackToList),
     detailHeroNode,
     detailIntroNode,
     {
@@ -399,10 +388,10 @@ const renderDetailView = (state: PullRequestViewState): readonly VirtualDomNode[
     mergeSummaryNode,
     mergeAuthorNode,
     text(pullRequest.author || 'A contributor'),
-    text(` wants to merge ${commitLabel} into `),
+    text(UiStrings.wantToMerge(commitLabel)),
     branchNode,
     text(pullRequest.baseBranch || 'base'),
-    text(' from '),
+    text(UiStrings.FromBranch),
     branchNode,
     text(pullRequest.headBranch || 'head'),
     {

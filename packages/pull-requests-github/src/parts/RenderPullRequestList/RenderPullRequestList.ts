@@ -2,6 +2,7 @@ import type { VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import { Closed, type PullRequestFilter, type PullRequestLabel, type PullRequestListItem } from '@lvce-editor/pull-request-shared'
 import { mergeClassNames, text, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
+import * as UiStrings from '../UiStrings/UiStrings.ts'
 
 const listItemNode: VirtualDomNode = {
   childCount: 2,
@@ -96,7 +97,7 @@ const renderComments = (pullRequest: PullRequestListItem, name: string): readonl
   }
   return [
     {
-      ariaLabel: `${pullRequest.comments} comments`,
+      ariaLabel: UiStrings.comments(pullRequest.comments),
       childCount: 2,
       className: 'PullRequestListItemComments',
       name,
@@ -120,7 +121,7 @@ const renderPullRequestListItem = (pullRequest: PullRequestListItem, filter: Pul
   return [
     { ...listItemNode, className: selected ? 'PullRequestListItem PullRequestListItemSelected' : 'PullRequestListItem' },
     {
-      ariaLabel: `Select pull request ${pullRequest.number}`,
+      ariaLabel: UiStrings.selectPullRequest(pullRequest.number),
       checked: selected,
       childCount: 0,
       className: 'PullRequestCheckbox',
@@ -131,7 +132,7 @@ const renderPullRequestListItem = (pullRequest: PullRequestListItem, filter: Pul
       value: 'on',
     },
     {
-      ariaLabel: `Pull request ${pullRequest.number}: ${title}`,
+      ariaLabel: UiStrings.pullRequestTitle(pullRequest.number, title),
       childCount: pullRequest.comments ? 3 : 2,
       className: 'PullRequestListItemButton',
       name,

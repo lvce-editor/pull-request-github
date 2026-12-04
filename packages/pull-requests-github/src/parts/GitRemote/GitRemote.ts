@@ -9,7 +9,7 @@ export const getRemoteUrl = (config: string, preferredRemote = 'origin'): string
   let currentRemote = ''
   let firstRemoteUrl: string | undefined
   for (const line of config.split(newLineRegex)) {
-    const remoteMatch = line.match(remoteSectionRegex)
+    const remoteMatch = remoteSectionRegex.exec(line)
     if (remoteMatch) {
       currentRemote = remoteMatch[1]
       continue
@@ -49,7 +49,7 @@ const fromPath = (path: string): GitHubRepository | undefined => {
     return undefined
   }
   const name = normalizeRepositoryName(parts[1])
-  if (!parts[0] || !name) {
+  if (!name || !parts[0]) {
     return undefined
   }
   return {
@@ -60,7 +60,7 @@ const fromPath = (path: string): GitHubRepository | undefined => {
 
 export const parseGitHubRemoteUrl = (value: string): GitHubRepository | undefined => {
   const remoteUrl = value.trim()
-  const scpMatch = remoteUrl.match(scpRemoteRegex)
+  const scpMatch = scpRemoteRegex.exec(remoteUrl)
   if (scpMatch && isGitHubHostname(scpMatch[1])) {
     return fromPath(scpMatch[2])
   }

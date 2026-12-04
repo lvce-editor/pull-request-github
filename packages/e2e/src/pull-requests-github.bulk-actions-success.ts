@@ -2,19 +2,7 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'pull-requests-github.bulk-actions-success'
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
-  const retry = async (assertion: () => Promise<void>): Promise<void> => {
-    const deadline = Date.now() + 5000
-    while (true) {
-      try {
-        await assertion()
-        return
-      } catch (error) {
-        if (Date.now() >= deadline) throw error
-        await Command.execute('Timeout.sleep', 50)
-      }
-    }
-  }
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const item = {
     author: 'alice',
     baseBranch: 'main',
@@ -32,7 +20,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/.git`)
   await FileSystem.writeFile(`${tmpDir}/.git/config`, '[remote "origin"]\n url = https://github.com/lvce-editor/pull-request-github.git\n')
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
   await Command.executeExtensionCommand('PullRequestsGithub.setPullRequestListData', 'lvce-editor', 'pull-request-github', 'open', [item])
   await Command.executeExtensionCommand('PullRequestsGithub.setPullRequestListData', 'lvce-editor', 'pull-request-github', 'closed', [])
@@ -42,29 +30,29 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   })
   await Command.executeExtensionCommand('PullRequestsGithub.show')
   const checkbox = Locator('.PullRequestCheckbox[name="togglePullRequest:51"]')
-  await retry(() => expect(checkbox).toBeVisible())
+  await expect(checkbox).toBeVisible()
   await checkbox.click()
   const actionMenu = Locator('button[name="togglePullRequestActionMenu"]')
-  await retry(() => expect(actionMenu).toBeVisible())
+  await expect(actionMenu).toBeVisible()
   await actionMenu.click()
   const closeAction = Locator('button[name="bulkPullRequest:close"]')
-  await retry(() => expect(closeAction).toBeVisible())
+  await expect(closeAction).toBeVisible()
   await closeAction.click()
   const closedPullRequest = Locator('button[name="openPullRequest:51"]')
   const selectionCount = Locator('.PullRequestSelectionCount')
-  await retry(() => expect(closedPullRequest).toBeHidden())
-  await retry(() => expect(selectionCount).toBeHidden())
+  await expect(closedPullRequest).toBeHidden()
+  await expect(selectionCount).toBeHidden()
   await Locator('button[name="showClosedPullRequests"]').click()
-  await retry(() => expect(closedPullRequest).toBeVisible())
+  await expect(closedPullRequest).toBeVisible()
   const closedCheckbox = Locator('.PullRequestCheckbox[name="togglePullRequest:51"]')
-  await retry(() => expect(closedCheckbox).toBeVisible())
+  await expect(closedCheckbox).toBeVisible()
   await closedCheckbox.click()
-  await retry(() => expect(actionMenu).toBeVisible())
+  await expect(actionMenu).toBeVisible()
   await actionMenu.click()
   const unarchiveAction = Locator('button[name="bulkPullRequest:unarchive"]')
-  await retry(() => expect(unarchiveAction).toBeVisible())
+  await expect(unarchiveAction).toBeVisible()
   await unarchiveAction.click()
-  await retry(() => expect(closedPullRequest).toBeVisible())
+  await expect(closedPullRequest).toBeVisible()
   const requests = (await Command.executeExtensionCommand('PullRequestsGithub.getCreateRequests')) as readonly {
     readonly path: string
     readonly body: { readonly pullRequestId: string }

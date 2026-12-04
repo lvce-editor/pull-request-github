@@ -110,7 +110,7 @@ test('gets missing default branch from authenticated repository API', async () =
   expect(request).toHaveBeenCalledWith('lvce-token', '/repository?repository=' + encodeURIComponent('owner/repo'))
 })
 test('ignores double submission and input during a pending mutation', async () => {
-  const deferred = Promise.withResolvers<unknown>()
+  const deferred = Promise.withResolvers<Awaited<ReturnType<Dependencies['request']>>>()
   const request = jest
     .fn<Dependencies['request']>()
     .mockImplementationOnce(() => deferred.promise)

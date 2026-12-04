@@ -3,6 +3,7 @@ import { AriaRoles, mergeClassNames, text, VirtualDomElements as E } from '@lvce
 import type { CreateState } from '../CreatePullRequestView/CreatePullRequestView.ts'
 import * as Events from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import { renderErrorMessage } from '../RenderErrorMessage/RenderErrorMessage.ts'
+import * as UiStrings from '../UiStrings/UiStrings.ts'
 
 const createViewClassName = mergeClassNames('Viewlet', 'PullRequestView', 'PullRequestCreateView')
 
@@ -47,7 +48,7 @@ const renderLink = (number: number, url: string): readonly VirtualDomNode[] => {
   if (!number) return []
   return [
     { childCount: 1, className: 'PullRequestCreatedLink', href: url, rel: 'noopener noreferrer', target: '_blank', type: E.A },
-    text(`Open pull request #${number}`),
+    text(UiStrings.openPullRequest(number)),
   ]
 }
 const statusMessage = (loading: boolean, busy: boolean, autoMerge: boolean): string => {
@@ -64,7 +65,7 @@ export const renderCreatePullRequest = (state: CreateState): readonly VirtualDom
       type: E.Div,
     },
     heading,
-    text('Create Pull Request'),
+    text(UiStrings.CreatePullRequest),
     repositoryLabel,
     text(repository || 'Current workspace'),
     ...field(state, 'base', 'Base branch'),

@@ -2,6 +2,7 @@ import type { PullRequestData } from '@lvce-editor/pull-request-shared'
 import type { VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import { AriaRoles, mergeClassNames, text, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
+import * as UiStrings from '../UiStrings/UiStrings.ts'
 
 const metaRowNode: VirtualDomNode = {
   childCount: 2,
@@ -76,7 +77,7 @@ const commentIconNode: VirtualDomNode = {
 }
 
 const overviewNode: VirtualDomNode = {
-  ariaLabel: 'Overview',
+  ariaLabel: UiStrings.Overview,
   childCount: 2,
   className: 'PullRequestOverview',
   role: AriaRoles.Panel,
@@ -158,7 +159,7 @@ const renderDetailsPanel = (pullRequest: PullRequestData): readonly VirtualDomNo
   return [
     detailsPanelNode,
     sideHeadingNode,
-    text('Details'),
+    text(UiStrings.Details),
     ...renderMetaRow('Author', pullRequest.author || 'Unknown'),
     ...renderMetaRow('Head', pullRequest.headBranch || 'head', 'PullRequestOverviewBranch'),
     ...renderMetaRow('Base', pullRequest.baseBranch || 'base', 'PullRequestOverviewBranch'),
@@ -173,7 +174,7 @@ const renderLabelsPanel = (pullRequest: PullRequestData): readonly VirtualDomNod
   return [
     labelsPanelNode,
     sideHeadingNode,
-    text('Labels'),
+    text(UiStrings.Labels),
     {
       childCount: labels.length,
       className: 'PullRequestOverviewLabels',
@@ -196,7 +197,7 @@ const renderConversationPanel = (pullRequest: PullRequestData): readonly Virtual
   return [
     conversationPanelNode,
     sideHeadingNode,
-    text('Conversation'),
+    text(UiStrings.Conversation),
     conversationNode,
     commentIconNode,
     text(`${comments} ${comments === 1 ? 'comment' : 'comments'}`),
@@ -223,11 +224,11 @@ const getCheckOutcome = (check: NonNullable<PullRequestData['checks']>[number]):
 
 const renderChecksPanel = (pullRequest: PullRequestData): readonly VirtualDomNode[] => {
   if (pullRequest.checksStatus === 'unavailable') {
-    return [checksPanelNode, sideHeadingNode, text('Checks'), checkSummaryNode, text('Check status is unavailable')]
+    return [checksPanelNode, sideHeadingNode, text(UiStrings.Checks), checkSummaryNode, text(UiStrings.CheckStatusUnavailable)]
   }
   const checks = pullRequest.checks ?? []
   if (checks.length === 0) {
-    return [checksPanelNode, sideHeadingNode, text('Checks'), checkSummaryNode, text('No checks reported')]
+    return [checksPanelNode, sideHeadingNode, text(UiStrings.Checks), checkSummaryNode, text(UiStrings.NoChecksReported)]
   }
   const outcomes = checks.map(getCheckOutcome)
   const passed = outcomes.filter((outcome) => outcome === 'passed').length
@@ -239,7 +240,7 @@ const renderChecksPanel = (pullRequest: PullRequestData): readonly VirtualDomNod
   return [
     { ...checksPanelNode, childCount: 3 },
     sideHeadingNode,
-    text('Checks'),
+    text(UiStrings.Checks),
     checkSummaryNode,
     text(summary),
     {
@@ -273,7 +274,7 @@ const getDescriptionChildren = (descriptionVirtualDom: readonly VirtualDomNode[]
   if (descriptionVirtualDom.length > 0) {
     return descriptionVirtualDom
   }
-  return [text('No description')]
+  return [text(UiStrings.NoDescription)]
 }
 
 const canOpenCheckLog = (url: string): boolean => {

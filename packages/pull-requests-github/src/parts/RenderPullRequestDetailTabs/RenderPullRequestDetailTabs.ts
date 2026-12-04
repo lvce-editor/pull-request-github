@@ -4,11 +4,12 @@ import { AriaRoles, mergeClassNames, text, VirtualDomElements } from '@lvce-edit
 import type { PullRequestDetailTab } from '../PullRequestDetailTab/PullRequestDetailTab.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as PullRequestDetailTabs from '../PullRequestDetailTab/PullRequestDetailTab.ts'
+import * as UiStrings from '../UiStrings/UiStrings.ts'
 
 const activeTabClassName = mergeClassNames('PullRequestTab', 'PullRequestTabActive')
 
 const tabListNode: VirtualDomNode = {
-  ariaLabel: 'Pull request details',
+  ariaLabel: UiStrings.PullRequestDetails,
   childCount: 4,
   className: mergeClassNames('PullRequestTabs', 'PullRequestDetailTabs'),
   role: AriaRoles.TabList,
@@ -91,21 +92,21 @@ export const renderPullRequestDetailTabs = (pullRequest: PullRequestData, active
     {
       count: undefined,
       icon: 'PullRequestOverviewIcon',
-      label: 'Overview',
+      label: UiStrings.Overview,
       name: 'showPullRequestOverview',
       tab: PullRequestDetailTabs.Overview,
     },
     {
       count: pullRequest.commits.length,
       icon: 'PullRequestCommitsIcon',
-      label: 'Commits',
+      label: UiStrings.Commits,
       name: 'showPullRequestCommits',
       tab: PullRequestDetailTabs.Commits,
     },
     {
       count: pullRequest.files.length,
       icon: 'PullRequestChangesIcon',
-      label: 'Changes',
+      label: UiStrings.Changes,
       name: 'showPullRequestChanges',
       tab: PullRequestDetailTabs.Changes,
     },

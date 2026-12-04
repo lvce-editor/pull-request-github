@@ -3,6 +3,7 @@ import { Open, pullRequestPageSize } from '@lvce-editor/pull-request-shared'
 import { text, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import type { PullRequestViewState } from '../PullRequestViewState/PullRequestViewState.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
+import * as UiStrings from '../UiStrings/UiStrings.ts'
 
 const ellipsisNode: VirtualDomNode = { childCount: 1, type: VirtualDomElements.Span }
 
@@ -36,7 +37,7 @@ export const renderPullRequestPagination = (state: PullRequestViewState): readon
   }
   button(page + 1, 'Next')
   return [
-    { ariaLabel: 'Pull request pages', childCount: nodes.length / 2, className: 'PullRequestPagination', type: VirtualDomElements.Nav },
+    { ariaLabel: UiStrings.PullRequestPages, childCount: nodes.length / 2, className: 'PullRequestPagination', type: VirtualDomElements.Nav },
     ...nodes,
   ]
 }

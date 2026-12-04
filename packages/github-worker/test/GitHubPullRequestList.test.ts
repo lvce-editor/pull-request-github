@@ -55,7 +55,7 @@ test('toPullRequestListItem defaults missing archive state to false', () => {
 })
 
 test('fetchPullRequests requests the selected state', async () => {
-  const json = jest.fn<() => Promise<any>>().mockResolvedValue([
+  const json = jest.fn<() => Promise<unknown>>().mockResolvedValue([
     {
       base: { ref: 'main' },
       body: 'description',

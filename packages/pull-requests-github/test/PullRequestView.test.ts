@@ -52,7 +52,7 @@ type PullRequestAction = 'archive' | 'close' | 'unarchive'
 
 interface Dependencies {
   readonly convertMarkdown: (markdown: string) => Promise<readonly VirtualDomNode[]>
-  readonly fetchPullRequest: (url: string) => Promise<any>
+  readonly fetchPullRequest: (url: string) => Promise<PullRequestData>
   readonly fetchPullRequestFileDiff: (url: string, filename: string) => Promise<string | undefined>
   readonly fetchPullRequestPage: (repository: GitHubRepository, filter: PullRequestFilter, page: number) => Promise<PullRequestPage>
   readonly fetchPullRequests: (repository: GitHubRepository, filter: PullRequestFilter) => Promise<readonly PullRequestListItem[]>
@@ -65,7 +65,7 @@ interface Dependencies {
 const createDependencies = (overrides: Readonly<Partial<Dependencies>> = {}): Dependencies => {
   const dependencies = {
     convertMarkdown: jest.fn<(markdown: string) => Promise<readonly VirtualDomNode[]>>().mockImplementation(async (markdown) => [text(markdown)]),
-    fetchPullRequest: jest.fn<(url: string) => Promise<any>>().mockResolvedValue(pullRequestDetail),
+    fetchPullRequest: jest.fn<(url: string) => Promise<PullRequestData>>().mockResolvedValue(pullRequestDetail),
     fetchPullRequestFileDiff: jest.fn<(url: string, filename: string) => Promise<string | undefined>>().mockResolvedValue(undefined),
     fetchPullRequests: jest
       .fn<(repository: GitHubRepository, filter: PullRequestFilter) => Promise<readonly PullRequestListItem[]>>()

@@ -2,9 +2,10 @@ import type { VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import { Closed, Open, type PullRequestFilter } from '@lvce-editor/pull-request-shared'
 import { AriaRoles, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import { renderPullRequestTab } from '../RenderPullRequestTab/RenderPullRequestTab.ts'
+import * as UiStrings from '../UiStrings/UiStrings.ts'
 
 const tabListNode: VirtualDomNode = {
-  ariaLabel: 'Pull request state',
+  ariaLabel: UiStrings.PullRequestState,
   childCount: 2,
   className: 'PullRequestTabs',
   role: AriaRoles.TabList,

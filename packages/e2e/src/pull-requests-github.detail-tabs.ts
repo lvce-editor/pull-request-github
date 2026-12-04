@@ -4,7 +4,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'pull-requests-github.detail-tabs'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/.git`)
   await FileSystem.writeFile(
@@ -13,7 +13,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   url = https://github.com/lvce-editor/pull-request-github.git
 `,
   )
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   const url = 'https://github.com/lvce-editor/pull-request-github/pull/482'
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
   await Command.executeExtensionCommand('PullRequestsGithub.setPullRequestListData', 'lvce-editor', 'pull-request-github', 'open', [
@@ -122,7 +122,6 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   const pullRequest = Locator('button[name="openPullRequest:482"]')
   await expect(pullRequest).toBeVisible()
   await pullRequest.click()
-  await Command.execute('Timeout.sleep', 200)
 
   const tabs = Locator('.PullRequestDetailTabs')
   const overviewTab = Locator('button[name="showPullRequestOverview"]')
@@ -169,7 +168,6 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   await expect(overview).toHaveCSS('grid-template-areas', '"main" "sidebar"')
 
   await commitsTab.click()
-  await Command.execute('Timeout.sleep', 200)
   const commitList = Locator('.PullRequestCommitList')
   await expect(commitsTab).toHaveAttribute('aria-selected', 'true')
   await expect(commitList).toHaveCSS('display', 'flex')
@@ -177,8 +175,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   await expect(commitList).toContainText('a1b2c3d')
 
   await changesTab.click()
-  await Command.execute('Timeout.sleep', 200)
-  const changedFile = Locator('.PullRequestFile').first()
+  const changedFile = Locator('.PullRequestFile').nth(0)
   const addition = changedFile.locator('.PullRequestDiffLineAddition')
   const deletion = changedFile.locator('.PullRequestDiffLineDeletion')
   await expect(changesTab).toHaveAttribute('aria-selected', 'true')
@@ -190,14 +187,13 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   await expect(deletion).toContainText('-export const tabs = []')
 
   await overviewTab.click()
-  await Command.execute('Timeout.sleep', 200)
   await expect(overviewTab).toHaveAttribute('aria-selected', 'true')
   await expect(overview).toBeVisible()
 
   await Locator('button[name="showPullRequestList"]').click()
-  await Command.execute('Timeout.sleep', 200)
-  await Locator('button[name="openPullRequest:483"]').click()
-  await Command.execute('Timeout.sleep', 200)
+  const nextPullRequest = Locator('button[name="openPullRequest:483"]')
+  await expect(nextPullRequest).toBeVisible()
+  await nextPullRequest.click()
   const emptyDescription = Locator('.PullRequestOverviewDescription')
   const staleHeading = Locator('.PullRequestOverviewDescription h3')
   await expect(emptyDescription).toContainText('No description')
