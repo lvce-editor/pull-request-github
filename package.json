@@ -17,8 +17,7 @@
     "measure": "cd packages/build && npm run measure",
     "measure:visible": "cd packages/build && npm run measure:visible",
     "test": "npm test --workspaces --if-present",
-    "type-check": "tsc -b",
-    "postinstall": "node packages/build/src/postinstall.ts"
+    "type-check": "tsc -b"
   },
   "prettier": {
     "semi": false,
