@@ -3,6 +3,7 @@ import { afterEach, expect, jest, test } from '@jest/globals'
 import { WhenExpression } from '@lvce-editor/constants'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import { text, type VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
+import { dependencies as creationDependencies } from '../src/parts/CreatePullRequestDependencies/CreatePullRequestDependencies.ts'
 import { create, openActiveInstance, refreshActiveInstance } from '../src/parts/PullRequestView/PullRequestView.ts'
 
 const repository: GitHubRepository = {
@@ -481,5 +482,52 @@ test('page failures show an error and can be retried by refresh', async () => {
   fetchPullRequestPage.mockResolvedValue({ items: [pullRequest], total: 121 })
   await view.refresh()
   expect(view.getComponentState()).toMatchObject({ page: 1, status: 'ready' })
+  view.dispose()
+})
+
+test('creates a pull request with auto-squash while the workbench queues rerenders behind the click', async () => {
+  const createResponse = Promise.withResolvers<Readonly<Record<string, unknown>>>()
+  const overviewRendered = Promise.withResolvers<void>()
+  const request = jest.spyOn(creationDependencies, 'request').mockReturnValueOnce(createResponse.promise).mockResolvedValueOnce({ autoMerge: true })
+  jest.spyOn(creationDependencies, 'getDefaults').mockResolvedValue({
+    baseBranch: 'main',
+    headBranch: 'feature',
+    remoteUrl: 'https://github.com/owner/repo.git',
+    title: 'Add feature',
+  })
+  jest.spyOn(creationDependencies, 'getToken').mockResolvedValue('token')
+  const fetchPullRequests = jest
+    .fn<(repository: GitHubRepository, filter: PullRequestFilter) => Promise<readonly PullRequestListItem[]>>()
+    .mockResolvedValue([pullRequest])
+  const dependencies = createDependencies({ fetchPullRequests })
+  // The workbench serializes extension view commands: a rerender requested during a click only runs after the click finishes.
+  const requestRerender = jest.fn<() => Promise<void>>().mockImplementation(() => {
+    if (fetchPullRequests.mock.calls.length === 4) overviewRendered.resolve()
+    return new Promise<void>(() => {})
+  })
+  const view = await create({ requestRerender }, dependencies)
+  const getText = (): string =>
+    view
+      .render()
+      .map((node) => node.text || '')
+      .join(' ')
+
+  await view.handlePullRequestClick('createPullRequest')
+  expect(view.render().find((node) => node.name === 'title')?.value).toBe('Add feature')
+
+  await view.handlePullRequestClick('submitCreatePullRequest')
+  expect(getText()).toContain('Creating pull request and enabling auto-squash…')
+  expect(view.render().find((node) => node.name === 'submitCreatePullRequest')?.disabled).toBe(true)
+
+  createResponse.resolve({ number: 42, url: 'https://github.com/owner/repo/pull/42' })
+  await overviewRendered.promise
+
+  expect(request.mock.calls).toEqual([
+    ['token', '', { base: 'main', description: '', head: 'feature', repository: 'owner/repo', title: 'Add feature' }],
+    ['token', '/auto-merge', { number: 42, repository: 'owner/repo' }],
+  ])
+  expect(dependencies.getRepository).toHaveBeenCalledTimes(2)
+  expect(view.render().some((node) => node.name === 'openPullRequest:42')).toBe(true)
+  expect(view.render().every((node) => !node.className?.includes('PullRequestCreateView'))).toBe(true)
   view.dispose()
 })

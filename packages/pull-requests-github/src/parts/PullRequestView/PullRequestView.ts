@@ -87,6 +87,14 @@ const getPullRequestActionFailure = async (
   }
 }
 
+const ignoreRerenderFailure = async (rerender: () => Promise<void>): Promise<void> => {
+  try {
+    await rerender()
+  } catch {
+    // A failed intermediate render needs no handling: the workbench renders again after the next event.
+  }
+}
+
 const defaultDependencies: PullRequestViewDependencies = {
   convertMarkdown: markdownToVirtualDom,
   fetchPullRequest: GitHubWorkerRpc.fetchPullRequest,
@@ -167,8 +175,14 @@ export const create = (
   let focusRequested = false
   let state = PullRequestViewStates.createDefaultState(getSavedState(context))
 
+  // The workbench serializes extension view commands, so a rerender requested while an event
+  // handler runs is queued behind that handler. Awaiting it there deadlocks the view, for example
+  // "Create + Auto-Squash" never sends its request. Request the render without waiting for it; the
+  // workbench also renders after each event.
   const requestRerender = async (): Promise<void> => {
-    await context?.requestRerender?.()
+    void ignoreRerenderFailure(async () => {
+      await context?.requestRerender?.()
+    })
   }
 
   const clearCreateFocus = (): void => {
@@ -668,7 +682,11 @@ export const create = (
           return
         }
         if (creation) {
-          if (name === 'submitCreatePullRequest') await creation.submit()
+          if (name === 'submitCreatePullRequest') {
+            // Submit outside the click so the workbench renders the busy state while GitHub responds.
+            // submit reports its own failures in the form.
+            void creation.submit()
+          }
           if (name === 'cancelCreatePullRequest' && creation.canCancel()) {
             creation.dispose()
             creation = undefined
