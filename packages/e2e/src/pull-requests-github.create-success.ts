@@ -2,7 +2,7 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'pull-requests-github.create-success'
-export const test: Test = async ({ ColorTheme, Command, expect, FileSystem, Locator }) => {
+export const test: Test = async ({ ColorTheme, Command, expect, FileSystem, Locator, Workspace }) => {
   const defaults = {
     baseBranch: 'main',
     headBranch: 'feature/create',
@@ -20,7 +20,7 @@ export const test: Test = async ({ ColorTheme, Command, expect, FileSystem, Loca
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/.git`)
   await FileSystem.writeFile(`${tmpDir}/.git/config`, '[remote "origin"]\n url = https://github.com/lvce-editor/pull-request-github.git\n')
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   await ColorTheme.setColorTheme('cobalt2')
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
   await Command.executeExtensionCommand('PullRequestsGithub.setPullRequestListData', 'lvce-editor', 'pull-request-github', 'open', [

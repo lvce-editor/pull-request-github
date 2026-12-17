@@ -4,7 +4,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'pull-requests-github.linked-worktree'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/worktree-git`)
   await FileSystem.setFiles([
@@ -17,7 +17,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
       uri: `${tmpDir}/worktree-git/config`,
     },
   ])
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
   await Command.executeExtensionCommand('PullRequestsGithub.setPullRequestListData', 'lvce-editor', 'pull-request-github', 'open', [])
   await Command.executeExtensionCommand('PullRequestsGithub.show')
