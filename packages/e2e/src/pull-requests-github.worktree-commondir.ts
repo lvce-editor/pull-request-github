@@ -4,7 +4,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'pull-requests-github.worktree-commondir'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/worktree-git`)
   await FileSystem.mkdir(`${tmpDir}/common-git`)
@@ -22,7 +22,8 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
       uri: `${tmpDir}/common-git/config`,
     },
   ])
-  await Workspace.setUri(tmpDir)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  await Command.execute('Workspace.setUri', tmpDir)
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
   await Command.executeExtensionCommand('PullRequestsGithub.setPullRequestListData', 'lvce-editor', 'pull-request-github', 'open', [])
   await Command.executeExtensionCommand('PullRequestsGithub.show')
