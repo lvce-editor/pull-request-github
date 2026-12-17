@@ -129,7 +129,7 @@ const renderMissingPatch = (index: number, state: PullRequestFileDiffState | und
 const renderFileDiff = (
   file: PullRequestFile,
   index: number,
-  diffStates: Readonly<Record<number, PullRequestFileDiffState>>,
+  diffStates: Readonly<Record<number, PullRequestFileDiffState | undefined>>,
 ): readonly VirtualDomNode[] => {
   return file.patch ? renderPatch(file.patch) : renderMissingPatch(index, diffStates[index])
 }
@@ -137,7 +137,7 @@ const renderFileDiff = (
 const renderFile = (
   file: PullRequestFile,
   index: number,
-  diffStates: Readonly<Record<number, PullRequestFileDiffState>>,
+  diffStates: Readonly<Record<number, PullRequestFileDiffState | undefined>>,
 ): readonly VirtualDomNode[] => {
   const diffState = diffStates[index]
   const hasDiffAction = !file.patch && (!diffState || diffState.status === 'hidden' || diffState.status === 'error')
@@ -158,12 +158,11 @@ const renderFile = (
 
 export const renderPullRequestChanges = (
   files: readonly PullRequestFile[],
-  diffStates: Readonly<Record<number, PullRequestFileDiffState>> = {},
+  diffStates: Readonly<Record<number, PullRequestFileDiffState | undefined>> = {},
 ): readonly VirtualDomNode[] => {
   if (files.length === 0) {
     return [emptyChangesNode, text(UiStrings.NoChangedFiles)]
   }
-  const resolvedDiffStates = diffStates ?? {}
   return [
     {
       ariaLabel: UiStrings.Changes,
@@ -172,6 +171,6 @@ export const renderPullRequestChanges = (
       role: AriaRoles.Panel,
       type: VirtualDomElements.Section,
     },
-    ...files.flatMap((file, index) => renderFile(file, index, resolvedDiffStates)),
+    ...files.flatMap((file, index) => renderFile(file, index, diffStates)),
   ]
 }

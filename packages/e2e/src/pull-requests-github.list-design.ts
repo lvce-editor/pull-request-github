@@ -4,7 +4,9 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'pull-requests-github.list-design'
 
-const hoursAgo = (hours: number): string => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
+const referenceTime = Date.parse('2026-01-10T12:00:00.000Z')
+
+const hoursAgo = (hours: number): string => new Date(referenceTime - hours * 60 * 60 * 1000).toISOString()
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   const tmpDir = await FileSystem.getTmpDir()

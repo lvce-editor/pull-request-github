@@ -28,6 +28,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
       ],
       number: 123,
       title: 'Add deterministic pull request list coverage',
+      // eslint-disable-next-line e2e/no-nondeterministic-values -- the test asserts the relative 'updated 2 hours ago' label, which is computed from the current time.
       updatedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
       url: 'https://github.com/lvce-editor/pull-request-github/pull/123',
     },

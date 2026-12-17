@@ -32,7 +32,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
       labels: [],
       number: 42,
       title: defaults.title,
-      updatedAt: new Date().toISOString(),
+      updatedAt: '2026-01-10T12:00:00.000Z',
       url: created.url,
     },
   ])

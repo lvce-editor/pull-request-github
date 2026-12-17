@@ -112,7 +112,7 @@ const fetchPullRequestChecks = async (
       const json = (await response.json()) as GitHubCheckRunsResponse
       if (!response.ok || !Array.isArray(json.check_runs)) return undefined
       checks.push(...json.check_runs)
-      const link = response.headers?.get('link') || ''
+      const link = response.headers.get('link') || ''
       const next = link
         .split(',')
         .find((part) => part.includes('rel="next"'))

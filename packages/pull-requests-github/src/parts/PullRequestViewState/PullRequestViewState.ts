@@ -44,7 +44,7 @@ export interface PullRequestViewState {
   readonly detailTab: PullRequestDetailTab
   readonly error: string
   readonly errorCode: string
-  readonly fileDiffs: Readonly<Record<number, PullRequestFileDiffState>>
+  readonly fileDiffs: Readonly<Record<number, PullRequestFileDiffState | undefined>>
   readonly filter: PullRequestFilter
   readonly openCount: number | undefined
   readonly openPullRequests: readonly PullRequestListItem[]

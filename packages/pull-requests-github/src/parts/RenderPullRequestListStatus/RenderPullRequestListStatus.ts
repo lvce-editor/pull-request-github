@@ -44,11 +44,11 @@ export const renderPullRequestListStatus = (state: PullRequestViewState): readon
   }
   const normalizedQuery = query.trim().toLowerCase()
   const filteredPullRequests = normalizedQuery ? pullRequests.filter((pullRequest) => matchesQuery(pullRequest, normalizedQuery)) : pullRequests
-  if (status === PullRequestViewStatus.Ready && filteredPullRequests.length > 0) {
+  if (filteredPullRequests.length > 0) {
     const { selectedPullRequestNumbers } = state
     return renderPullRequestList(filteredPullRequests, filter, selectedPullRequestNumbers)
   }
-  if (normalizedQuery && status === PullRequestViewStatus.Ready && pullRequests.length > 0) {
+  if (normalizedQuery && pullRequests.length > 0) {
     return renderMessage(`No pull requests match “${query.trim()}”.`)
   }
   const stateLabel = filter === Open ? 'open' : 'closed'

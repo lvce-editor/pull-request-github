@@ -20,7 +20,7 @@ export const test: Test = async ({ ColorTheme, Command, expect, FileSystem, Loca
       labels: [],
       number: 55,
       title: 'Respect the active color theme',
-      updatedAt: new Date().toISOString(),
+      updatedAt: '2026-01-10T12:00:00.000Z',
       url: 'https://github.com/lvce-editor/pull-request-github/pull/55',
     },
   ])
