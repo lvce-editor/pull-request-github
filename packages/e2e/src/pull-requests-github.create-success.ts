@@ -20,6 +20,7 @@ export const test: Test = async ({ ColorTheme, Command, expect, FileSystem, Loca
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/.git`)
   await FileSystem.writeFile(`${tmpDir}/.git/config`, '[remote "origin"]\n url = https://github.com/lvce-editor/pull-request-github.git\n')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
   await Command.execute('Workspace.setUri', tmpDir)
   await ColorTheme.setColorTheme('cobalt2')
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
@@ -34,7 +35,7 @@ export const test: Test = async ({ ColorTheme, Command, expect, FileSystem, Loca
       labels: [],
       number: 42,
       title: defaults.title,
-      updatedAt: new Date().toISOString(),
+      updatedAt: '2026-01-10T12:00:00.000Z',
       url: created.url,
     },
   ])

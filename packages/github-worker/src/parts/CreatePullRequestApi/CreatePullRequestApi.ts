@@ -30,7 +30,7 @@ export const mutatePullRequest = async (
   if (responses) {
     const path = `/pull-requests/${pullRequestId}/${action}`
     mockState.requests.push({ body: { pullRequestId }, path })
-    const mock = responses[0]
+    const mock = responses.at(0)
     mockState.responses = responses.slice(1)
     if (!mock) throw new Error('No mock response configured')
     if (mock.error) throw new PullRequestError(mock.error, ErrorCodes.GitHubRequestFailed)
@@ -74,7 +74,7 @@ export const request = async (
     const { requests, responses } = mockState
     if (responses) {
       requests.push({ body, path })
-      const mock = responses[0]
+      const mock = responses.at(0)
       mockState.responses = responses.slice(1)
       if (!mock) throw new Error('No mock response configured')
       if (mock.error) throw new Error(mock.error)

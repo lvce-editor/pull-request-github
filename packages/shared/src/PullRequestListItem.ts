@@ -10,7 +10,8 @@ export interface PullRequestListItem extends PullRequestSummary {
   readonly comments: number
   readonly draft: boolean
   readonly isArchived?: boolean
-  readonly labels: readonly PullRequestLabel[]
+  // Mocked list data is passed through without normalization and may omit labels.
+  readonly labels?: readonly PullRequestLabel[]
   readonly nodeId?: string
   readonly number: number
   readonly updatedAt: string

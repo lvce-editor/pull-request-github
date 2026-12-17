@@ -85,6 +85,7 @@ export const create = (
     try {
       await rerender()
       const token = await dependencies.getToken()
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- disposed is set by dispose() while awaiting
       if (disposed) return
       if (!token) throw new Error('Sign in to LVCE with GitHub before creating a pull request.')
       if (!previousNumber) {
@@ -99,11 +100,13 @@ export const create = (
         }
         await update({ number: result.number, url: result.url })
       }
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- disposed is set by dispose() while awaiting
       if (disposed) return
       const { number } = state
       const result = await dependencies.request(token, '/auto-merge', { number, repository })
       if (result.autoMerge !== true) throw new Error('GitHub did not confirm auto-squash.')
       await update({ autoMerge: true })
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- disposed is set by dispose() while awaiting
       if (!disposed) await onComplete()
     } catch (error) {
       const errorInfo = getErrorInfo(error)

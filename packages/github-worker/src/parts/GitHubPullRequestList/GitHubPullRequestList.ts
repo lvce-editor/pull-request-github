@@ -5,6 +5,7 @@ import {
   type GitHubRepository,
   PullRequestError,
   type PullRequestFilter,
+  type PullRequestLabel,
   type PullRequestListItem,
   toPullRequestError,
 } from '@lvce-editor/pull-request-shared'
@@ -37,11 +38,11 @@ const assertString = (value: unknown): string => {
   return typeof value === 'string' ? value : ''
 }
 
-const toLabels = (value: unknown): PullRequestListItem['labels'] => {
+const toLabels = (value: unknown): readonly PullRequestLabel[] => {
   if (!Array.isArray(value)) {
     return []
   }
-  const labels: PullRequestListItem['labels'][number][] = []
+  const labels: PullRequestLabel[] = []
   for (const label of value) {
     if (!label || typeof label !== 'object' || !('name' in label) || typeof label.name !== 'string' || !label.name) {
       continue

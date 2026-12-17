@@ -13,6 +13,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   url = https://github.com/lvce-editor/pull-request-github.git
 `,
   )
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
   await Command.execute('Workspace.setUri', tmpDir)
   const url = 'https://github.com/lvce-editor/pull-request-github/pull/482'
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
@@ -30,7 +31,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
       ],
       number: 482,
       title: 'Add inline review comments to the diff editor',
-      updatedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      updatedAt: '2026-01-10T10:00:00.000Z',
       url,
     },
     {

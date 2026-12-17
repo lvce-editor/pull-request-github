@@ -15,6 +15,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   url = https://github.com/lvce-editor/pull-request-github.git
 `,
   )
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
   await Command.execute('Workspace.setUri', tmpDir)
   await Command.executeExtensionCommand('PullRequestsGithub.clearPullRequestData')
   await Command.executeExtensionCommand('PullRequestsGithub.setPullRequestListData', 'lvce-editor', 'pull-request-github', 'open', [])
@@ -29,7 +30,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
       labels: [{ color: '1d76db', name: 'ui' }],
       number: 122,
       title: 'Completed pull request',
-      updatedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+      updatedAt: '2026-01-09T12:00:00.000Z',
       url: 'https://github.com/lvce-editor/pull-request-github/pull/122',
     },
   ])
