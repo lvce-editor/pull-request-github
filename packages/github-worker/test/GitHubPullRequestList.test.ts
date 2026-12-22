@@ -29,7 +29,7 @@ test('toPullRequestListItem maps GitHub response data', () => {
       updated_at: '2026-08-18T10:00:00.000Z',
       user: { login: 'mira.k' },
     }),
-  ).toEqual({
+  ).toStrictEqual({
     author: 'mira.k',
     baseBranch: 'main',
     comments: 12,
@@ -98,7 +98,7 @@ test('fetchPullRequests returns deterministic mock data without fetching', async
   setPullRequestListData('owner', 'repo', 'open', data)
   const fetchFn = jest.fn<typeof fetch>()
 
-  await expect(fetchPullRequests({ name: 'repo', owner: 'owner' }, 'open', fetchFn)).resolves.toEqual(data)
+  await expect(fetchPullRequests({ name: 'repo', owner: 'owner' }, 'open', fetchFn)).resolves.toStrictEqual(data)
   expect(fetchFn).not.toHaveBeenCalled()
 })
 
@@ -167,7 +167,7 @@ test('loads a bounded page with a count beyond 100 from the last-page link', asy
   const result = await fetchPullRequestPage({ name: 'repo', owner: 'owner' }, 'closed', 3, fetchFn)
   expect(result.total).toBe(243)
   expect(result.items[0].number).toBe(61)
-  expect(fetchFn.mock.calls.map((call: readonly unknown[]) => call[0])).toEqual([
+  expect(fetchFn.mock.calls.map((call: readonly unknown[]) => call[0])).toStrictEqual([
     'https://api.github.com/repos/owner/repo/pulls?state=closed&per_page=30&page=3',
     'https://api.github.com/repos/owner/repo/pulls?state=closed&per_page=1&page=1',
   ])
@@ -193,7 +193,7 @@ test('paginates mock responses and reports their full count', async () => {
   )
   const result = await fetchPullRequestPage({ name: 'repo', owner: 'owner' }, 'open', 5)
   expect(result.total).toBe(121)
-  expect(result.items.map((item) => item.number)).toEqual([121])
+  expect(result.items.map((item) => item.number)).toStrictEqual([121])
 })
 
 test.each([

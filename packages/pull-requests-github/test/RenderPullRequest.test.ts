@@ -21,7 +21,7 @@ test('renderPullRequest renders a rich overview', () => {
     [text('Review a diff directly from the editor.')],
   )
 
-  expect(dom).toEqual(
+  expect(dom).toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({
         childCount: 2,
@@ -62,7 +62,7 @@ test('renderPullRequest renders overview fallbacks', () => {
     title: '',
   })
 
-  expect(dom).toEqual(
+  expect(dom).toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({
         text: 'A contributor opened this pull request',
@@ -97,7 +97,7 @@ test('renderPullRequest shows mixed check results in the overview', () => {
     title: 'Add feature',
   })
 
-  expect(dom).toEqual(
+  expect(dom).toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({ text: '1 failing, 3 successful' }),
       expect.objectContaining({ text: 'Windows' }),

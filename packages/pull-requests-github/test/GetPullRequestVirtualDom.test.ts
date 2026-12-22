@@ -340,7 +340,7 @@ test('renders only an informational message when no workspace is open', () => {
       status: Unavailable,
     }),
   )
-  expect(dom).toEqual([
+  expect(dom).toStrictEqual([
     { childCount: 1, className: mergeClassNames('Viewlet', 'PullRequestView'), type: VirtualDomElements.Div },
     { childCount: 1, className: 'PullRequestMessage', role: AriaRoles.Status, type: VirtualDomElements.Div },
     text('Open a Git repository to view its pull requests.'),

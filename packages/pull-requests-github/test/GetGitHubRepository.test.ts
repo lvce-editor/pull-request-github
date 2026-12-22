@@ -8,7 +8,7 @@ test('reads the origin remote from the workspace git config', async () => {
   url = git@github.com:owner/repo.git
 `)
 
-  await expect(getGitHubRepository(async () => 'file:///workspace', readFile)).resolves.toEqual({
+  await expect(getGitHubRepository(async () => 'file:///workspace', readFile)).resolves.toStrictEqual({
     name: 'repo',
     owner: 'owner',
   })
@@ -34,7 +34,7 @@ test('reads the common config for a linked git worktree', async () => {
     return value
   })
 
-  await expect(getGitHubRepository(async () => 'file:///workspace', readFile)).resolves.toEqual({
+  await expect(getGitHubRepository(async () => 'file:///workspace', readFile)).resolves.toStrictEqual({
     name: 'repo',
     owner: 'owner',
   })

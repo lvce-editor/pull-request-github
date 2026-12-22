@@ -2,7 +2,7 @@ import { expect, test } from '@jest/globals'
 import { parsePullRequestUrl } from '../src/parts/PullRequestUrl/PullRequestUrl.ts'
 
 test('parsePullRequestUrl parses github pull request url', () => {
-  expect(parsePullRequestUrl('https://github.com/lvce-editor/lvce-editor/pull/123')).toEqual({
+  expect(parsePullRequestUrl('https://github.com/lvce-editor/lvce-editor/pull/123')).toStrictEqual({
     number: 123,
     owner: 'lvce-editor',
     repo: 'lvce-editor',

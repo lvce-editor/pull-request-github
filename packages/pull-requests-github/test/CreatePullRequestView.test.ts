@@ -31,7 +31,7 @@ test('uses commit title, accepts empty description, creates and enables squash e
   view.input('title', 'Edited title')
   await view.submit()
   await view.submit()
-  expect(request.mock.calls).toEqual([
+  expect(request.mock.calls).toStrictEqual([
     ['lvce-token', '', { base: 'main', description: '', head: 'feature', repository: 'owner/repo', title: 'Edited title' }],
     ['lvce-token', '/auto-merge', { number: 42, repository: 'owner/repo' }],
   ])
@@ -49,7 +49,7 @@ test('retries only auto-merge after partial success', async () => {
   expect(getRenderedText(view)).toContain('Pull request created, but auto-squash failed')
   view.input('title', 'cannot change submitted title')
   await view.submit()
-  expect(request.mock.calls.map((call: Readonly<Parameters<Dependencies['request']>>) => call[1])).toEqual(['', '/auto-merge', '/auto-merge'])
+  expect(request.mock.calls.map((call: Readonly<Parameters<Dependencies['request']>>) => call[1])).toStrictEqual(['', '/auto-merge', '/auto-merge'])
 })
 
 test('renders the API error message and code together', async () => {
