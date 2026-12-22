@@ -61,7 +61,7 @@ test('toPullRequestData maps github response', () => {
       },
       title: 'Add feature',
     }),
-  ).toEqual({
+  ).toStrictEqual({
     baseBranch: 'main',
     commits: [],
     description: 'description',
@@ -81,7 +81,7 @@ test('toPullRequestCommit maps github response', () => {
       },
       sha: '1234567890abcdef',
     }),
-  ).toEqual({
+  ).toStrictEqual({
     author: 'test-user',
     message: 'Add detail tabs',
     sha: '1234567890abcdef',
@@ -97,7 +97,7 @@ test('toPullRequestFile maps github response', () => {
       patch: '@@ -1 +1 @@',
       status: 'modified',
     }),
-  ).toEqual({
+  ).toStrictEqual({
     additions: 8,
     deletions: 3,
     filename: 'src/detail.ts',
@@ -163,7 +163,7 @@ test('fetchPullRequest fetches public github pull request', async () => {
     } as unknown as Response
   }
 
-  await expect(fetchPullRequest('https://github.com/owner/repo/pull/7', fetchFn)).resolves.toEqual({
+  await expect(fetchPullRequest('https://github.com/owner/repo/pull/7', fetchFn)).resolves.toStrictEqual({
     baseBranch: 'main',
     checks: [{ conclusion: 'success', detailsUrl: 'https://github.com/owner/repo/actions/runs/1', name: 'lint', status: 'completed' }],
     checksStatus: 'loaded',
@@ -187,7 +187,7 @@ test('fetchPullRequest fetches public github pull request', async () => {
     headBranch: 'feature',
     title: 'Add feature',
   })
-  expect(calls).toEqual([
+  expect(calls).toStrictEqual([
     [
       'https://api.github.com/repos/owner/repo/pulls/7',
       {
@@ -232,7 +232,7 @@ test('fetchPullRequest keeps check failures separate from pull request detail', 
   const data = await fetchPullRequest('https://github.com/owner/repo/pull/7', fetchFn)
   expect(requestIndex).toBe(4)
   expect(data.checksStatus).toBe('unavailable')
-  expect(data.checks).toEqual([])
+  expect(data.checks).toStrictEqual([])
 })
 
 test('fetchPullRequest follows check run pagination for the current head', async () => {
@@ -259,7 +259,7 @@ test('fetchPullRequest follows check run pagination for the current head', async
   }
   const data = await fetchPullRequest('https://github.com/owner/repo/pull/7', fetchFn)
   expect(requestIndex).toBe(5)
-  expect(data.checks?.map((check) => check.name)).toEqual(['second page'])
+  expect(data.checks?.map((check) => check.name)).toStrictEqual(['second page'])
 })
 
 test('fetchPullRequest reports github error message', async () => {
@@ -282,7 +282,7 @@ test('fetchPullRequestFileDiff extracts the requested file from the pull request
   const { calls, fetchFn } = createDiffFetch()
 
   await expect(fetchPullRequestFileDiff('https://github.com/owner/repo/pull/7', 'src/large.ts', fetchFn)).resolves.toBe('@@ -1 +1 @@\n-old\n+new')
-  expect(calls).toEqual([
+  expect(calls).toStrictEqual([
     [
       'https://api.github.com/repos/owner/repo/pulls/7',
       {
@@ -314,8 +314,8 @@ test('fetchPullRequest returns mock data without fetching', async () => {
   }
   setPullRequestData('https://github.com/owner/repo/pull/7', data)
 
-  await expect(fetchPullRequest('https://github.com/owner/repo/pull/7', fetchFn)).resolves.toEqual(data)
-  expect(calls).toEqual([])
+  await expect(fetchPullRequest('https://github.com/owner/repo/pull/7', fetchFn)).resolves.toStrictEqual(data)
+  expect(calls).toStrictEqual([])
 })
 
 test('fetchPullRequest throws mock error without fetching', async () => {
@@ -330,7 +330,7 @@ test('fetchPullRequest throws mock error without fetching', async () => {
     code: 'E_GITHUB_REQUEST_FAILED',
     message: 'Not Found',
   })
-  expect(calls).toEqual([])
+  expect(calls).toStrictEqual([])
 })
 
 test('fetchPullRequest validates deterministic raw commit data', async () => {

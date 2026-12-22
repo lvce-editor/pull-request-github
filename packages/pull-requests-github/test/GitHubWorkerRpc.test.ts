@@ -34,8 +34,8 @@ test('forwards github operations to the worker', async () => {
   })
   const githubWorker = create(async () => ({ invoke }))
 
-  await expect(githubWorker.fetchPullRequest('https://github.com/owner/repo/pull/7')).resolves.toEqual(data)
-  await expect(githubWorker.fetchPullRequests({ name: 'repo', owner: 'owner' }, 'open')).resolves.toEqual(listData)
+  await expect(githubWorker.fetchPullRequest('https://github.com/owner/repo/pull/7')).resolves.toStrictEqual(data)
+  await expect(githubWorker.fetchPullRequests({ name: 'repo', owner: 'owner' }, 'open')).resolves.toStrictEqual(listData)
   await githubWorker.validatePullRequestUrl('https://github.com/owner/repo/pull/7')
   await githubWorker.setPullRequestData('https://github.com/owner/repo/pull/7', data)
   await githubWorker.setPullRequestError('https://github.com/owner/repo/pull/7', 'Not Found')
@@ -45,7 +45,7 @@ test('forwards github operations to the worker', async () => {
   await githubWorker.setPullRequestResponse('https://github.com/owner/repo/pull/7', {}, [], [])
   await githubWorker.clearPullRequestData()
 
-  expect(invoke.mock.calls).toEqual([
+  expect(invoke.mock.calls).toStrictEqual([
     ['GitHub.fetchPullRequest', 'https://github.com/owner/repo/pull/7'],
     ['GitHub.fetchPullRequests', { name: 'repo', owner: 'owner' }, 'open'],
     ['GitHub.validatePullRequestUrl', 'https://github.com/owner/repo/pull/7'],

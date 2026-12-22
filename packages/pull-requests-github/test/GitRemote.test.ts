@@ -27,7 +27,7 @@ test.each([
   'ssh://git@levivilet.github.com/owner/repo.git',
   'git://github.com/owner/repo.git',
 ])('parseGitHubRemoteUrl parses %s', (remoteUrl) => {
-  expect(parseGitHubRemoteUrl(remoteUrl)).toEqual({
+  expect(parseGitHubRemoteUrl(remoteUrl)).toStrictEqual({
     name: 'repo',
     owner: 'owner',
   })

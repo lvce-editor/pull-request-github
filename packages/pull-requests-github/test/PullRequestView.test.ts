@@ -137,7 +137,7 @@ test('loads open and closed pull requests from the current repository on create'
   expect(dependencies.fetchPullRequests).toHaveBeenCalledWith(repository, 'closed')
   expect(view.render().some((node) => node.text === 'owner / repo')).toBe(true)
   expect(view.render().some((node) => node.text === 'Add feature')).toBe(true)
-  expect(view.saveState()).toEqual({ filter: 'open' })
+  expect(view.saveState()).toStrictEqual({ filter: 'open' })
   view.dispose()
 })
 
@@ -147,7 +147,7 @@ test('component state exposes and applies the live view state', async () => {
   const { repository: currentRepository, status } = state
 
   expect(status).toBe('ready')
-  expect(currentRepository).toEqual(repository)
+  expect(currentRepository).toStrictEqual(repository)
 
   const updatedState = {
     ...state,
@@ -165,7 +165,7 @@ test('keeps the active pull request list when the background count request fails
   const fetchPullRequests = jest
     .fn<(repository: GitHubRepository, filter: PullRequestFilter) => Promise<readonly PullRequestListItem[]>>()
     .mockImplementation(async (currentRepository, filter) => {
-      expect(currentRepository).toEqual(repository)
+      expect(currentRepository).toStrictEqual(repository)
       if (filter === 'closed') {
         throw new Error('Failed to load the closed pull request count')
       }
@@ -187,7 +187,7 @@ test('switches between open and closed pull requests', async () => {
   })
 
   expect(dependencies.fetchPullRequests).toHaveBeenCalledTimes(2)
-  expect(view.saveState()).toEqual({ filter: 'closed' })
+  expect(view.saveState()).toStrictEqual({ filter: 'closed' })
   view.dispose()
 })
 
@@ -202,11 +202,11 @@ test('moves keyboard focus context to the pull request form', async () => {
     type: 'focus',
   })
 
-  expect(view.getContext()).toEqual({
+  expect(view.getContext()).toStrictEqual({
     'github.pullRequests.createFocus': true,
     'github.pullRequests.createFocus.base': true,
   })
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 
   await view.handleEvent({
     name: 'base',
@@ -218,7 +218,7 @@ test('moves keyboard focus context to the pull request form', async () => {
   const oldContext = view.getContext()
   await view.focusNextCreateControl()
   const newContext = view.getContext()
-  expect(newContext).toEqual({
+  expect(newContext).toStrictEqual({
     'github.pullRequests.createFocus': true,
     'github.pullRequests.createFocus.head': true,
   })
@@ -374,9 +374,9 @@ test('selects pull requests and updates their status after a successful bulk act
 
   expect(dependencies.getToken).toHaveBeenCalledTimes(1)
   expect(dependencies.mutatePullRequest).toHaveBeenCalledWith('token', 'close', 'PR_node_42')
-  expect(view.getComponentState().openPullRequests).toEqual([])
-  expect(view.getComponentState().closedPullRequests).toEqual([pullRequest])
-  expect(view.getComponentState().selectedPullRequestNumbers).toEqual([])
+  expect(view.getComponentState().openPullRequests).toStrictEqual([])
+  expect(view.getComponentState().closedPullRequests).toStrictEqual([pullRequest])
+  expect(view.getComponentState().selectedPullRequestNumbers).toStrictEqual([])
   view.dispose()
 })
 
@@ -393,9 +393,9 @@ test('preserves failed items for retry after mixed bulk results', async () => {
   view.handlePullRequestSelection('toggleAllPullRequests', true)
   await view.handleEvent({ name: 'bulkPullRequest:archive', type: 'click' })
 
-  expect(view.getComponentState().openPullRequests).toEqual([secondPullRequest])
-  expect(view.getComponentState().closedPullRequests).toEqual([{ ...pullRequest, isArchived: true }])
-  expect(view.getComponentState().selectedPullRequestNumbers).toEqual([43])
+  expect(view.getComponentState().openPullRequests).toStrictEqual([secondPullRequest])
+  expect(view.getComponentState().closedPullRequests).toStrictEqual([{ ...pullRequest, isArchived: true }])
+  expect(view.getComponentState().selectedPullRequestNumbers).toStrictEqual([43])
   expect(view.render().some((node) => node.text === '#43: Permission denied')).toBe(true)
   view.dispose()
 })
@@ -412,7 +412,7 @@ test('sets archive state to false after unarchive', async () => {
   await view.handleEvent({ name: 'bulkPullRequest:unarchive', type: 'click' })
 
   expect(dependencies.mutatePullRequest).toHaveBeenCalledWith('token', 'unarchive', 'PR_node_42')
-  expect(view.getComponentState().closedPullRequests).toEqual([{ ...pullRequest, isArchived: false }])
+  expect(view.getComponentState().closedPullRequests).toStrictEqual([{ ...pullRequest, isArchived: false }])
   view.dispose()
 })
 
@@ -522,7 +522,7 @@ test('creates a pull request with auto-squash while the workbench queues rerende
   createResponse.resolve({ number: 42, url: 'https://github.com/owner/repo/pull/42' })
   await overviewRendered.promise
 
-  expect(request.mock.calls).toEqual([
+  expect(request.mock.calls).toStrictEqual([
     ['token', '', { base: 'main', description: '', head: 'feature', repository: 'owner/repo', title: 'Add feature' }],
     ['token', '/auto-merge', { number: 42, repository: 'owner/repo' }],
   ])

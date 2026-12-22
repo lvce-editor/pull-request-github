@@ -2,7 +2,7 @@ import { expect, test } from '@jest/globals'
 import { commandMap } from '../src/parts/GitHubWorkerCommandMap/GitHubWorkerCommandMap.ts'
 
 test('exposes github logic over rpc', () => {
-  expect(Object.keys(commandMap).toSorted((a, b) => a.localeCompare(b))).toEqual(
+  expect(Object.keys(commandMap).toSorted((a, b) => a.localeCompare(b))).toStrictEqual(
     [
       'GitHub.createRequest',
       'GitHub.setCreateResponses',

@@ -28,7 +28,7 @@ test('setPullRequestData stores mock data by normalized api url', () => {
 
   setPullRequestData('https://github.com/owner/repo/pull/7', data)
 
-  expect(getMockPullRequest('https://github.com/owner/repo/pull/7')).toEqual({
+  expect(getMockPullRequest('https://github.com/owner/repo/pull/7')).toStrictEqual({
     data,
     type: 'data',
   })
@@ -38,7 +38,7 @@ test('setPullRequestData stores mock data by normalized api url', () => {
 test('setPullRequestError stores mock error', () => {
   setPullRequestError('https://github.com/owner/repo/pull/7', 'Not Found')
 
-  expect(getMockPullRequest('https://github.com/owner/repo/pull/7')).toEqual({
+  expect(getMockPullRequest('https://github.com/owner/repo/pull/7')).toStrictEqual({
     message: 'Not Found',
     type: 'error',
   })
@@ -69,7 +69,7 @@ test('getMockPullRequest normalizes equivalent urls', () => {
   }
   setPullRequestData('https://github.com/owner/repo/pull/7?tab=files', data)
 
-  expect(getMockPullRequest('https://github.com/owner/repo/pull/7')).toEqual({
+  expect(getMockPullRequest('https://github.com/owner/repo/pull/7')).toStrictEqual({
     data,
     type: 'data',
   })
@@ -78,7 +78,7 @@ test('getMockPullRequest normalizes equivalent urls', () => {
 test('setPullRequestResponse stores raw github responses', () => {
   setPullRequestResponse('https://github.com/owner/repo/pull/7', { title: 'Title' }, [], [])
 
-  expect(getMockPullRequest('https://github.com/owner/repo/pull/7')).toEqual({
+  expect(getMockPullRequest('https://github.com/owner/repo/pull/7')).toStrictEqual({
     checks: [],
     commits: [],
     files: [],
@@ -90,7 +90,7 @@ test('setPullRequestResponse stores raw github responses', () => {
 test('setPullRequestListResponse stores a raw github list response', () => {
   setPullRequestListResponse('owner', 'repo', 'open', { items: [] })
 
-  expect(getMockPullRequestList('owner', 'repo', 'open')).toEqual({
+  expect(getMockPullRequestList('owner', 'repo', 'open')).toStrictEqual({
     data: { items: [] },
     type: 'listResponse',
   })

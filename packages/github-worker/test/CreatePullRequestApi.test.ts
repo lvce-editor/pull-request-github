@@ -25,7 +25,7 @@ test.each([401, 403, 404, 409, 422, 429, 500, 502])('reports HTTP %s', async (st
   const promise = request('mock', '', {})
   await expect(promise).rejects.toThrow(`Failure ${status}`)
   await expect(promise).rejects.toHaveProperty('code', 'E_GITHUB_REQUEST_FAILED')
-  expect(getCreateRequests()).toEqual([{ body: {}, path: '' }])
+  expect(getCreateRequests()).toStrictEqual([{ body: {}, path: '' }])
 })
 test('network errors instruct user to check for an existing PR', async () => {
   setCreateResponses([{ error: 'offline' }])
@@ -65,13 +65,13 @@ test.each(['archive', 'close', 'unarchive'] as const)('sends the %s GraphQL muta
     }),
   )
   expect(body.query).toContain(`${action}PullRequest`)
-  expect(body.variables).toEqual({ input: { pullRequestId: 'PR_node_42' } })
+  expect(body.variables).toStrictEqual({ input: { pullRequestId: 'PR_node_42' } })
 })
 
 test('reports mutation permission errors', async () => {
   setCreateResponses([{ body: { error: 'Repository admin access required' }, status: 403 }])
   await expect(mutatePullRequest('mock', 'archive', 'PR_node_42')).rejects.toThrow('Repository admin access required')
-  expect(getCreateRequests()).toEqual([{ body: { pullRequestId: 'PR_node_42' }, path: '/pull-requests/PR_node_42/archive' }])
+  expect(getCreateRequests()).toStrictEqual([{ body: { pullRequestId: 'PR_node_42' }, path: '/pull-requests/PR_node_42/archive' }])
 })
 
 test('reports GraphQL errors returned with a successful HTTP status', async () => {

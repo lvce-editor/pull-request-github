@@ -4,7 +4,7 @@ import { renderField } from '../src/parts/RenderField/RenderField.ts'
 test('renderField renders label and value', () => {
   const dom = renderField('Title', 'Add feature')
 
-  expect(dom).toEqual(
+  expect(dom).toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({
         childCount: 2,
@@ -29,7 +29,7 @@ test('renderField renders label and value', () => {
 test('renderField renders placeholder for empty value', () => {
   const dom = renderField('Description', '')
 
-  expect(dom).toEqual(
+  expect(dom).toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({
         text: 'Description',

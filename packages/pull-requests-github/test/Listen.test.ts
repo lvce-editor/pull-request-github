@@ -18,7 +18,7 @@ test('listen', async () => {
     const listenPromise = listen()
     start()
     await expect(listenPromise).resolves.toBeUndefined()
-    expect(PullRequestCommands.commandIds).toEqual([
+    expect(PullRequestCommands.commandIds).toStrictEqual([
       'PullRequestsGithub.create',
       'PullRequestsGithub.setCreationFixture',
       'PullRequestsGithub.getCreateRequests',
@@ -36,7 +36,7 @@ test('listen', async () => {
       'PullRequestsGithub.focusNextCreateControl',
       'PullRequestsGithub.focusPreviousCreateControl',
     ])
-    expect(getViewRegistrySnapshot()).toEqual({
+    expect(getViewRegistrySnapshot()).toStrictEqual({
       views: [
         {
           displayName: 'Pull Requests',
